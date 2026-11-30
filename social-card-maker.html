@@ -40,7 +40,7 @@
     grid-template-columns: minmax(300px, 380px) 1fr;
     gap: 24px;
     padding: 16px 24px 32px;
-    align-items: start;å
+    align-items: start;
   }
   @media (max-width: 860px) { .smc-wrap { grid-template-columns: 1fr; } }
 
@@ -975,8 +975,9 @@
     if (!slug) { postStatus('That looks like the home page, not a post.', true); return; }
     var onBotanyOne = /(^|\.)botany\.one$/i.test(u.hostname);
     var api = (onBotanyOne ? GHOST_API_URL : u.origin) + '/ghost/api/content/';
-    var q = '/?key=' + GHOST_CONTENT_KEY + '&fields=title,custom_excerpt,excerpt,og_title,og_description,' +
-            'twitter_title,twitter_description,meta_description,feature_image,feature_image_caption';
+    // No &fields= list: Ghost keeps the feature-image caption and the social-card fields in a
+    // separate table that a fields list doesn't reach, so they come back empty if one is given.
+    var q = '/?key=' + GHOST_CONTENT_KEY;
     postStatus('Fetching post\u2026');
     el.postGo.disabled = true;
     function get(kind) {
