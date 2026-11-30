@@ -40,7 +40,7 @@
     grid-template-columns: minmax(300px, 380px) 1fr;
     gap: 24px;
     padding: 16px 24px 32px;
-    align-items: start;
+    align-items: start;å
   }
   @media (max-width: 860px) { .smc-wrap { grid-template-columns: 1fr; } }
 
@@ -163,23 +163,6 @@
     </fieldset>
 
     <fieldset>
-      <legend>Photo</legend>
-      <label class="smc-label" for="smc-file">Feature image</label>
-      <input type="file" id="smc-file" accept="image/*">
-      <p class="smc-hint">Or drop / paste an image onto the preview, or import one from iNaturalist below.</p>
-      <label class="smc-label" for="smc-zoom">Zoom <span id="smc-zoom-val">1.00×</span></label>
-      <div class="smc-row">
-        <input type="range" id="smc-zoom" min="1" max="3" step="0.01" value="1">
-        <button type="button" class="smc-btn" id="smc-crop-reset">Reset crop</button>
-      </div>
-      <p class="smc-hint">Drag the photo in the preview to reposition the square crop.</p>
-      <div class="smc-radios" role="radiogroup" aria-label="Photo side">
-        <label><input type="radio" name="smc-side" value="left" checked> Photo left</label>
-        <label><input type="radio" name="smc-side" value="right"> Photo right</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
       <legend>InfoBox</legend>
       <label class="smc-label" for="smc-title">Title</label>
       <textarea id="smc-title" rows="2"></textarea>
@@ -198,6 +181,23 @@
         <option value="0.09" selected>Medium</option>
         <option value="0.14">Strong</option>
       </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photo</legend>
+      <label class="smc-label" for="smc-file">Feature image</label>
+      <input type="file" id="smc-file" accept="image/*">
+      <p class="smc-hint">Or drop / paste an image onto the preview, or import one from iNaturalist below.</p>
+      <label class="smc-label" for="smc-zoom">Zoom <span id="smc-zoom-val">1.00×</span></label>
+      <div class="smc-row">
+        <input type="range" id="smc-zoom" min="1" max="3" step="0.01" value="1">
+        <button type="button" class="smc-btn" id="smc-crop-reset">Reset crop</button>
+      </div>
+      <p class="smc-hint">Drag the photo in the preview to reposition the square crop.</p>
+      <div class="smc-radios" role="radiogroup" aria-label="Photo side">
+        <label><input type="radio" name="smc-side" value="left" checked> Photo left</label>
+        <label><input type="radio" name="smc-side" value="right"> Photo right</label>
+      </div>
     </fieldset>
 
     <fieldset>
