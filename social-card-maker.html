@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social card maker · Botany One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600&family=IM+Fell+English:ital@0;1&family=Poppins:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --smc-accent: #3a6b35;
+    --smc-ink: #1d2420;
+    --smc-muted: #5d6a62;
+    --smc-line: #d6dbd3;
+    --smc-paper: #f6f5f0;
+    --smc-warn: #8a4b0f;
+    --smc-warn-bg: #fbf1e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--smc-ink);
+    background: var(--smc-paper);
+  }
+  .smc-head { padding: 20px 24px 4px; }
+  .smc-head h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0 0 2px;
+    color: var(--smc-accent);
+  }
+  .smc-head p { margin: 0; color: var(--smc-muted); }
+  .smc-wrap {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 24px;
+    padding: 16px 24px 32px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .smc-wrap { grid-template-columns: 1fr; } }
+
+  .smc-controls fieldset {
+    border: 1px solid var(--smc-line);
+    border-radius: 8px;
+    background: #fff;
+    margin: 0 0 14px;
+    padding: 12px 14px 14px;
+  }
+  .smc-controls legend {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+  .smc-label { display: block; font-weight: 500; margin: 10px 0 4px; }
+  .smc-label:first-of-type { margin-top: 2px; }
+  .smc-hint { font-size: 13px; color: var(--smc-muted); margin: 4px 0 0; }
+  .smc-controls input[type="text"],
+  .smc-controls input[type="url"],
+  .smc-controls textarea,
+  .smc-controls select {
+    width: 100%;
+    font: inherit;
+    padding: 7px 9px;
+    border: 1px solid var(--smc-line);
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+  }
+  .smc-controls textarea { resize: vertical; }
+  .smc-row { display: flex; gap: 8px; align-items: center; }
+  .smc-row > input { flex: 1; min-width: 0; }
+  .smc-radios { display: flex; gap: 18px; margin-top: 8px; }
+  .smc-radios label, .smc-check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .smc-check { margin-top: 8px; }
+
+  .smc-btn {
+    font: inherit;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--smc-accent);
+    background: #fff;
+    color: var(--smc-accent);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .smc-btn:hover { background: #eef3ec; }
+  .smc-btn[disabled] { opacity: .5; cursor: default; }
+  .smc-btn-primary { background: var(--smc-accent); color: #fff; width: 100%; padding: 10px 14px; font-size: 16px; }
+  .smc-btn-primary:hover { background: #2f5a2b; }
+
+  .smc-status { font-size: 13px; margin: 6px 0 0; color: var(--smc-muted); min-height: 1em; }
+  .smc-status.is-error { color: #a12b1f; }
+  .smc-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .smc-thumb {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: 2px solid transparent; border-radius: 6px; padding: 3px;
+    background: none; cursor: pointer; font: inherit; font-size: 11px; color: var(--smc-muted);
+  }
+  .smc-thumb img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; display: block; }
+  .smc-thumb.is-selected { border-color: var(--smc-accent); color: var(--smc-ink); }
+  .smc-thumb.is-arr span { color: #a12b1f; font-weight: 500; }
+  .smc-source { font-size: 13px; margin: 6px 0 0; }
+  .smc-source a { color: var(--smc-accent); }
+
+  .smc-preview { position: sticky; top: 16px; }
+  .smc-stage {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 3 / 2;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.08);
+    background: #ddd;
+  }
+  .smc-stage { touch-action: none; }
+  .smc-stage.is-grabbable { cursor: grab; }
+  .smc-stage.is-dragging { cursor: grabbing; }
+  #smc-import { margin-top: 8px; }
+  .smc-controls input[type="range"] { flex: 1; accent-color: var(--smc-accent); }
+  .smc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .smc-stage #smc-guides { pointer-events: none; }
+  .smc-stage.is-dragover::after {
+    content: "Drop image";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(58,107,53,.55); color: #fff;
+    font-size: 24px; font-weight: 700;
+  }
+  .smc-meta { font-size: 13px; color: var(--smc-muted); margin: 8px 0 0; }
+  .smc-warn { list-style: none; margin: 10px 0 0; padding: 0; max-width: 1000px; }
+  .smc-warn li {
+    background: var(--smc-warn-bg); color: var(--smc-warn);
+    border-left: 3px solid #d08a2f; border-radius: 4px;
+    padding: 6px 10px; margin-bottom: 6px; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<header class="smc-head">
+  <h1>Social card maker</h1>
+  <p>3:2 cards for Bluesky, Mastodon, Threads and LinkedIn. Export, then run through Squoosh.</p>
+</header>
+
+<main class="smc-wrap">
+  <section class="smc-controls">
+    <fieldset>
+      <legend>From a Botany One post</legend>
+      <label class="smc-label" for="smc-post">Post URL</label>
+      <div class="smc-row">
+        <input type="url" id="smc-post" placeholder="https://botany.one/…">
+        <button type="button" class="smc-btn" id="smc-post-go">Fetch post</button>
+      </div>
+      <p class="smc-status" id="smc-post-status" aria-live="polite"></p>
+      <p class="smc-hint">Fills the title, blurb, credit and photo from the post’s social-media tags and feature-image caption.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photo</legend>
+      <label class="smc-label" for="smc-file">Feature image</label>
+      <input type="file" id="smc-file" accept="image/*">
+      <p class="smc-hint">Or drop / paste an image onto the preview, or import one from iNaturalist below.</p>
+      <label class="smc-label" for="smc-zoom">Zoom <span id="smc-zoom-val">1.00×</span></label>
+      <div class="smc-row">
+        <input type="range" id="smc-zoom" min="1" max="3" step="0.01" value="1">
+        <button type="button" class="smc-btn" id="smc-crop-reset">Reset crop</button>
+      </div>
+      <p class="smc-hint">Drag the photo in the preview to reposition the square crop.</p>
+      <div class="smc-radios" role="radiogroup" aria-label="Photo side">
+        <label><input type="radio" name="smc-side" value="left" checked> Photo left</label>
+        <label><input type="radio" name="smc-side" value="right"> Photo right</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>InfoBox</legend>
+      <label class="smc-label" for="smc-title">Title</label>
+      <textarea id="smc-title" rows="2"></textarea>
+      <label class="smc-label" for="smc-titlestyle">Title style</label>
+      <select id="smc-titlestyle">
+        <option value="modern" selected>Modern: Poppins, white</option>
+        <option value="victorian">Victorian: IM Fell English, gilt, with rules</option>
+      </select>
+      <label class="smc-label" for="smc-blurb">Blurb</label>
+      <textarea id="smc-blurb" rows="4"></textarea>
+      <p class="smc-hint">Wrap text in *asterisks* for italics. Title sets at 32px, dropping to 28px past three lines; the blurb shrinks from 22px to 16px to fit.</p>
+      <label class="smc-label" for="smc-leather">Leather texture</label>
+      <select id="smc-leather">
+        <option value="0">Off (flat green)</option>
+        <option value="0.05">Subtle</option>
+        <option value="0.09" selected>Medium</option>
+        <option value="0.14">Strong</option>
+      </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photo credit</legend>
+      <label class="smc-label" for="smc-inat">iNaturalist observation URL</label>
+      <div class="smc-row">
+        <input type="url" id="smc-inat" placeholder="https://www.inaturalist.org/observations/…">
+        <button type="button" class="smc-btn" id="smc-inat-go">Fetch</button>
+      </div>
+      <p class="smc-status" id="smc-inat-status" aria-live="polite"></p>
+      <div class="smc-thumbs" id="smc-thumbs"></div>
+      <button type="button" class="smc-btn" id="smc-import" hidden>Use this photo as the card image</button>
+      <p class="smc-status" id="smc-import-status" aria-live="polite"></p>
+      <p class="smc-source" id="smc-source" hidden></p>
+      <label class="smc-label" for="smc-credit">Credit text</label>
+      <textarea id="smc-credit" rows="2" placeholder="*Species* by Name / iNaturalist (CC BY)"></textarea>
+      <p class="smc-hint">Filled in by Fetch, or type your own. *Asterisks* for italics.</p>
+      <label class="smc-check"><input type="checkbox" id="smc-creditblur" checked> Blur the photo behind the credit</label>
+      <label class="smc-check"><input type="checkbox" id="smc-safecredit"> Lift credit clear of link-card crop (X / Facebook)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Export</legend>
+      <label class="smc-label" for="smc-scale">Size</label>
+      <select id="smc-scale">
+        <option value="1" selected>1200 × 800</option>
+        <option value="2">2400 × 1600 (2×)</option>
+      </select>
+      <label class="smc-check"><input type="checkbox" id="smc-wordmark" checked> Botany One wordmark</label>
+      <label class="smc-check"><input type="checkbox" id="smc-showguides"> Show crop guides (not exported)</label>
+      <p class="smc-hint" style="margin-bottom:10px">Dashed: 16:9 timeline crop. Dotted: 1.91:1 link-card crop.</p>
+      <label class="smc-label" for="smc-jpgq">JPEG quality <span id="smc-jpgq-val">82</span></label>
+      <input type="range" id="smc-jpgq" min="50" max="95" step="1" value="82" style="width:100%">
+      <div class="smc-row" style="margin-top:10px">
+        <button type="button" class="smc-btn smc-btn-primary" id="smc-download">Download PNG</button>
+        <button type="button" class="smc-btn smc-btn-primary" id="smc-download-jpg">Download JPEG</button>
+      </div>
+      <p class="smc-status" id="smc-sizes" aria-live="polite"></p>
+      <p class="smc-status" id="smc-export-status" aria-live="polite"></p>
+    </fieldset>
+  </section>
+
+  <section class="smc-preview">
+    <div class="smc-stage" id="smc-stage">
+      <canvas id="smc-canvas" width="1200" height="800" aria-label="Card preview"></canvas>
+      <canvas id="smc-guides" width="1200" height="800" aria-hidden="true"></canvas>
+    </div>
+    <p class="smc-meta" id="smc-meta"></p>
+    <ul class="smc-warn" id="smc-warn"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Fixed design values (all in 1× card pixels) ----
+  var W = 1200, H = 800;
+  var PHOTO = 800;              // square photo = two-thirds of a 3:2 card
+  var BOX = W - PHOTO;          // InfoBox width (400)
+  var THREAD = 5;
+  var GREEN = '#2f5d50';        // theme --hs-green (Hooker's green)
+  var BRASS = [
+    [0,    '#7a5a1e'],          // deep bronze
+    [0.20, '#c9a24a'],          // mid gold
+    [0.40, '#f3e2a0'],          // highlight
+    [0.55, '#b8892f'],          // back down
+    [0.70, '#e9cf7a'],          // second, softer highlight
+    [1,    '#8a6420']           // dark gold
+  ];
+  var FONT = '"Poppins", sans-serif';
+
+  // Ghost CONTENT API key (public, read-only: Ghost designs these for use in browsers).
+  // From the "Social card maker" custom integration in Ghost Admin. Regenerate there if
+  // ever needed and paste the new one here. NEVER put the Admin API key in this file.
+  var GHOST_CONTENT_KEY = '3beea1abd7530c973ecfa8c37f';
+  // Ghost(Pro) serves the API from the admin domain, not botany.one (which only redirects,
+  // and browsers block that redirect). Used for botany.one and its subdomains.
+  var GHOST_API_URL = 'https://botany-one.ghost.io';
+
+  // InfoBox text
+  var BOX_PADX = 36;
+  var BOX_PADY = 96;            // keeps centred text inside a 1.91:1 crop (86px each side)
+  var TITLE_SIZES = [32, 28], TITLE_MAX_LINES_AT_32 = 3;   // weight, family, line height: TITLE_STYLES
+  var BLURB_WEIGHT = 500, BLURB_MAX = 22, BLURB_MIN = 16, BLURB_LH = 1.4;
+  var GAP = 26;                 // between title and blurb
+  var TITLE_STYLES = {
+    modern:    { family: FONT, weight: 600, lh: 1.2, gilt: false, rules: false },
+    victorian: { family: '"IM Fell English", Georgia, serif', weight: 400, lh: 1.2, gilt: true, rules: true }
+  };
+  // Gilt letter faces use only the light half of the brass palette: the dark stops
+  // drop to ~1.5:1 against the green and would vanish into the leather
+  var GILT_FACE = [[0, '#f3e2a0'], [0.35, '#e9cf7a'], [0.62, '#c9a24a'], [0.82, '#e9cf7a'], [1, '#d4b158']];
+  var RULE_W = 170, RULE_ABOVE = 22, RULE_BELOW = 22;   // double gilt rules framing a Victorian title
+
+  // Credit
+  var CREDIT_SIZE = 16, CREDIT_WEIGHT = 500, CREDIT_LH = 1.3;
+  var CREDIT_MARGIN = 20, CREDIT_STROKE = 3;
+  var CREDIT_BOTTOM = 18, CREDIT_BOTTOM_SAFE = 100;
+
+  // Wordmark lockup at the foot of the InfoBox (logo + two-line tagline)
+  var WM_H = 44;                // logo height
+  var WM_BOTTOM = 70;           // logo's bottom edge sits this far above the card's foot (inside a 16:9 crop)
+  var WM_GAP = 12;              // logo to tagline
+  var WM_TEXT_GAP = 28;         // InfoBox text stops this far above the lockup
+  var TAG_LINES = ['The non-profit', 'plant magazine'];
+  var TAG_SIZE = 15, TAG_WEIGHT = 500, TAG_LH = 1.25, TAG_COLOUR = 'rgba(255,255,255,0.85)';
+  var WORDMARK = new Image();
+  WORDMARK.src = 'data:image/png;base64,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';
+
+  // ---- Elements ----
+  function $(id) { return document.getElementById(id); }
+  var canvas = $('smc-canvas'), ctx = canvas.getContext('2d');
+  var guides = $('smc-guides'), gctx = guides.getContext('2d');
+  var stage = $('smc-stage');
+  var el = {
+    file: $('smc-file'), title: $('smc-title'), blurb: $('smc-blurb'),
+    credit: $('smc-credit'), inat: $('smc-inat'), inatGo: $('smc-inat-go'),
+    inatStatus: $('smc-inat-status'), thumbs: $('smc-thumbs'), source: $('smc-source'),
+    safeCredit: $('smc-safecredit'), showGuides: $('smc-showguides'), wordmark: $('smc-wordmark'),
+    scale: $('smc-scale'), download: $('smc-download'),
+    warn: $('smc-warn'), meta: $('smc-meta'),
+    zoom: $('smc-zoom'), zoomVal: $('smc-zoom-val'), cropReset: $('smc-crop-reset'),
+    leather: $('smc-leather'), creditBlur: $('smc-creditblur'),
+    importBtn: $('smc-import'), importStatus: $('smc-import-status'),
+    titleStyle: $('smc-titlestyle'), jpgQ: $('smc-jpgq'), jpgQVal: $('smc-jpgq-val'),
+    downloadJpg: $('smc-download-jpg'), exportStatus: $('smc-export-status'), sizes: $('smc-sizes'),
+    post: $('smc-post'), postGo: $('smc-post-go'), postStatus: $('smc-post-status')
+  };
+
+  var state = {
+    img: null, imgName: '', side: 'left',
+    crop: { cx: 0, cy: 0, zoom: 1 },   // crop centre in image pixels; zoom 1 = largest square
+    licenceWarnings: [],          // from the chosen iNaturalist photo
+    creditPhotoId: null,          // iNaturalist photo the credit was built from
+    imgPhotoId: null,             // iNaturalist photo currently used as the image (null = upload)
+    importReplaced: false         // an imported photo has since been replaced by an upload
+  };
+
+  // ---- Crop: square of side min(w,h)/zoom, centred on (cx, cy), kept inside the image ----
+  function cropRect() {
+    var iw = state.img.naturalWidth, ih = state.img.naturalHeight;
+    var side = Math.min(iw, ih) / state.crop.zoom;
+    var half = side / 2;
+    state.crop.cx = Math.min(Math.max(state.crop.cx, half), iw - half);
+    state.crop.cy = Math.min(Math.max(state.crop.cy, half), ih - half);
+    return { x: state.crop.cx - half, y: state.crop.cy - half, side: side };
+  }
+  function resetCrop() {
+    if (state.img) {
+      state.crop.cx = state.img.naturalWidth / 2;
+      state.crop.cy = state.img.naturalHeight / 2;
+    }
+    state.crop.zoom = 1;
+    el.zoom.value = 1;
+    el.zoomVal.textContent = '1.00×';
+  }
+
+  function makeCanvas(w, h) {
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w));
+    cv.height = Math.max(1, Math.round(h));
+    return cv;
+  }
+
+  // Soft blur without ctx.filter (only recently in Safari): scale down twice, back up twice.
+  function blurredCopy(src) {
+    var w = src.width, h = src.height, cur = src;
+    var sizes = [4, 16];
+    sizes.forEach(function (f) {
+      var nx = makeCanvas(w / f, h / f), x = nx.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(cur, 0, 0, nx.width, nx.height);
+      cur = nx;
+    });
+    [4, 1].forEach(function (f) {
+      var nx = makeCanvas(w / f, h / f), x = nx.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(cur, 0, 0, nx.width, nx.height);
+      cur = nx;
+    });
+    return cur;
+  }
+
+  // ---- Leather: procedural pebble grain, fixed seed so every card matches ----
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var leatherCache = {};
+  function leatherTexture(S, amp) {
+    var key = S + '|' + amp;
+    if (leatherCache[key]) return leatherCache[key];
+    var rnd = mulberry32(1817);            // Hooker's birth year
+    var CELL = 11;                         // pebble spacing, card px — large enough to survive JPEG
+    var gw = Math.ceil(BOX / CELL) + 3, gh = Math.ceil(H / CELL) + 3;
+    var ptx = new Float32Array(gw * gh), pty = new Float32Array(gw * gh);
+    for (var gy = 0; gy < gh; gy++) for (var gx = 0; gx < gw; gx++) {
+      var k = gy * gw + gx;
+      ptx[k] = (gx - 1 + 0.1 + 0.8 * rnd()) * CELL;
+      pty[k] = (gy - 1 + 0.1 + 0.8 * rnd()) * CELL;
+    }
+    // two octaves of smooth value noise for gentle mottling
+    function noiseGrid(cell) {
+      var nw = Math.ceil(BOX / cell) + 2, nh = Math.ceil(H / cell) + 2, v = new Float32Array(nw * nh);
+      for (var i = 0; i < v.length; i++) v[i] = rnd();
+      return function (x, y) {
+        var fx = x / cell, fy = y / cell, ix = Math.floor(fx), iy = Math.floor(fy);
+        var tx = fx - ix, ty = fy - iy;
+        tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        var a = v[iy * nw + ix], b = v[iy * nw + ix + 1], c2 = v[(iy + 1) * nw + ix], d = v[(iy + 1) * nw + ix + 1];
+        return a + (b - a) * tx + (c2 - a) * ty + (a - b - c2 + d) * tx * ty;
+      };
+    }
+    var n1 = noiseGrid(90), n2 = noiseGrid(30);
+
+    var w = Math.round(BOX * S), h = Math.round(H * S);
+    var vals = new Float32Array(w * h), sum = 0, R = 0.55 * CELL;
+    for (var j = 0; j < h; j++) {
+      var y = (j + 0.5) / S;
+      for (var i2 = 0; i2 < w; i2++) {
+        var x = (i2 + 0.5) / S;
+        var cx = Math.floor(x / CELL) + 1, cy = Math.floor(y / CELL) + 1;
+        var f1 = 1e9, f2 = 1e9, nx = 0, ny = 0;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var kk = (cy + dy) * gw + (cx + dx);
+          var ddx = x - ptx[kk], ddy = y - pty[kk], dd = ddx * ddx + ddy * ddy;
+          if (dd < f1) { f2 = f1; f1 = dd; nx = ddx; ny = ddy; } else if (dd < f2) { f2 = dd; }
+        }
+        f1 = Math.sqrt(f1); f2 = Math.sqrt(f2);
+        var crease = 1 - Math.min(1, (f2 - f1) / (0.32 * CELL));
+        crease = crease * crease;                           // soft creases between pebbles
+        var dome = Math.max(0, 1 - (f1 / R) * (f1 / R));
+        var lit = Math.max(-1, Math.min(1, -(nx + ny) / (1.414 * R)));  // lit from top-left
+        var ex = Math.abs(x - BOX / 2) / (BOX / 2), ey = Math.abs(y - H / 2) / (H / 2);
+        var vig = Math.pow(ex, 6) + Math.pow(ey, 6);        // worn, slightly darker edges
+        var v = 0.9 * lit * dome + 0.35 * dome - 0.55 * crease
+              + 0.6 * (n1(x, y) - 0.5) + 0.3 * (n2(x, y) - 0.5) - 0.7 * vig;
+        vals[j * w + i2] = v; sum += v;
+      }
+    }
+    var mean = sum / vals.length;                           // keep the average colour = Hooker green
+    var cv = makeCanvas(w, h), x2 = cv.getContext('2d'), id = x2.createImageData(w, h), d2 = id.data;
+    var br = 0x2f, bg = 0x5d, bb = 0x50;
+    for (var p = 0; p < vals.length; p++) {
+      var f = 1 + amp * (vals[p] - mean);
+      d2[p * 4] = br * f; d2[p * 4 + 1] = bg * f; d2[p * 4 + 2] = bb * f; d2[p * 4 + 3] = 255;
+    }
+    x2.putImageData(id, 0, 0);
+    leatherCache[key] = cv;
+    return cv;
+  }
+
+  // ---- Rich text: *asterisks* toggle italics ----
+  function parseRich(str) {
+    var stars = (str.match(/\*/g) || []).length;
+    var usable = stars - (stars % 2);   // an unpaired final * stays literal
+    var segs = [], buf = '', italic = false, seen = 0;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '*' && seen < usable) {
+        seen++;
+        if (buf) segs.push({ t: buf, i: italic });
+        buf = '';
+        italic = !italic;
+      } else {
+        buf += ch;
+      }
+    }
+    if (buf) segs.push({ t: buf, i: italic });
+    return segs;
+  }
+
+  function fontFor(italic, weight, size, family) {
+    return (italic ? 'italic ' : '') + weight + ' ' + size + 'px ' + (family || FONT);
+  }
+
+  // Lay out rich text into lines no wider than maxW. Newlines force breaks.
+  function layout(c, text, size, weight, maxW, family) {
+    var segs = parseRich(text.trim());
+    var paragraphs = [[]], word = [];
+    function measure(t, it) { c.font = fontFor(it, weight, size, family); return c.measureText(t).width; }
+    function endWord() {
+      if (word.length) {
+        var w = 0;
+        word.forEach(function (p) { p.w = measure(p.t, p.i); w += p.w; });
+        paragraphs[paragraphs.length - 1].push({ pieces: word, w: w });
+      }
+      word = [];
+    }
+    segs.forEach(function (s) {
+      for (var k = 0; k < s.t.length; k++) {
+        var ch = s.t[k];
+        if (ch === '\n') { endWord(); paragraphs.push([]); }
+        else if (/\s/.test(ch)) { endWord(); }
+        else {
+          var last = word[word.length - 1];
+          if (last && last.i === s.i) last.t += ch; else word.push({ t: ch, i: s.i });
+        }
+      }
+    });
+    endWord();
+
+    var space = measure(' ', false);
+    var lines = [];
+    paragraphs.forEach(function (words) {
+      if (!words.length) { lines.push({ words: [], w: 0 }); return; }
+      var cur = [], curW = 0;
+      words.forEach(function (wd) {
+        if (cur.length && curW + space + wd.w > maxW) {
+          lines.push({ words: cur, w: curW });
+          cur = []; curW = 0;
+        }
+        curW += (cur.length ? space : 0) + wd.w;
+        cur.push(wd);
+      });
+      lines.push({ words: cur, w: curW });
+    });
+    // drop leading/trailing blank lines
+    while (lines.length && !lines[0].words.length) lines.shift();
+    while (lines.length && !lines[lines.length - 1].words.length) lines.pop();
+    return { lines: lines, space: space, size: size, weight: weight, family: family };
+  }
+
+  // Draw laid-out lines. align: 'left' | 'center' | 'right' relative to x..x+maxW
+  function drawLines(c, L, o) {
+    var lh = L.size * o.lh;
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    var passes = o.stroke ? ['stroke', 'fill'] : o.gilt ? ['shadow', 'light', 'fill'] : ['fill'];
+    passes.forEach(function (pass) {
+      if (pass === 'shadow') {
+        c.fillStyle = 'rgba(10,20,15,0.65)';
+      } else if (pass === 'light') {
+        c.fillStyle = 'rgba(255,238,200,0.22)';
+      } else if (pass === 'stroke') {
+        c.strokeStyle = '#000';
+        c.lineWidth = o.stroke;
+        c.lineJoin = 'round';
+        c.miterLimit = 2;
+      } else {
+        c.fillStyle = o.color || '#fff';
+      }
+      L.lines.forEach(function (line, i) {
+        var y = o.top + i * lh + lh / 2;
+        var x = o.x;
+        if (pass === 'shadow') y -= 1;
+        else if (pass === 'light') y += 1;
+        else if (pass === 'fill' && o.gilt) {
+          var gg = c.createLinearGradient(0, y - L.size * 0.45, 0, y + L.size * 0.38);
+          GILT_FACE.forEach(function (st) { gg.addColorStop(st[0], st[1]); });
+          c.fillStyle = gg;
+        }
+        if (o.align === 'center') x = o.x + (o.maxW - line.w) / 2;
+        else if (o.align === 'right') x = o.x + o.maxW - line.w;
+        line.words.forEach(function (wd, wi) {
+          if (wi) x += L.space;
+          wd.pieces.forEach(function (p) {
+            c.font = fontFor(p.i, L.weight, L.size, L.family);
+            if (pass === 'stroke') c.strokeText(p.t, x, y); else c.fillText(p.t, x, y);
+            x += p.w;
+          });
+        });
+      });
+    });
+    return L.lines.length * lh;
+  }
+
+  // Double gilt rule (thick + thin), mirrored below the title, with a tooled shadow
+  function giltRule(c, cx, y, w, below) {
+    var g = c.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+    [[0, '#8a6420'], [0.25, '#c9a24a'], [0.5, '#f3e2a0'], [0.75, '#c9a24a'], [1, '#8a6420']]
+      .forEach(function (st) { g.addColorStop(st[0], st[1]); });
+    var bars = below ? [[0, 1], [4, 2]] : [[0, 2], [5, 1]];
+    c.fillStyle = 'rgba(10,20,15,0.6)';
+    bars.forEach(function (b) { c.fillRect(cx - w / 2, y + b[0] - 1, w, b[1]); });
+    c.fillStyle = g;
+    bars.forEach(function (b) { c.fillRect(cx - w / 2, y + b[0], w, b[1]); });
+  }
+
+  // ---- Render ----
+  function render() {
+    var S = parseInt(el.scale.value, 10) || 1;
+    if (canvas.width !== W * S) { canvas.width = W * S; canvas.height = H * S; }
+    var c = ctx;
+    c.setTransform(S, 0, 0, S, 0, 0);
+    c.clearRect(0, 0, W, H);
+    var warnings = [];
+
+    var photoX = state.side === 'left' ? 0 : BOX;
+    var boxX = state.side === 'left' ? PHOTO : 0;
+
+    // InfoBox ground: flat Hooker green, then leather if chosen
+    c.fillStyle = GREEN;
+    c.fillRect(0, 0, W, H);
+    var amp = parseFloat(el.leather.value) || 0;
+    if (amp) c.drawImage(leatherTexture(S, amp), boxX, 0, BOX, H);
+
+    // Photo (square crop, positioned by drag + zoom), drawn via an offscreen canvas
+    // so the credit's blurred patch can be cut from the same pixels
+    var photoCv = null;
+    if (state.img) {
+      var cr = cropRect();
+      photoCv = makeCanvas(PHOTO * S, PHOTO * S);
+      var pc = photoCv.getContext('2d');
+      pc.imageSmoothingEnabled = true;
+      pc.imageSmoothingQuality = 'high';
+      pc.drawImage(state.img, cr.x, cr.y, cr.side, cr.side, 0, 0, photoCv.width, photoCv.height);
+      c.drawImage(photoCv, photoX, 0, PHOTO, PHOTO);
+      if (cr.side < PHOTO * S) warnings.push('The cropped area is ' + Math.round(cr.side) + 'px square; the photo area at this export size is ' + (PHOTO * S) + 'px, so it will be upscaled and may look soft.');
+    } else {
+      c.fillStyle = '#c9d1c7';
+      c.fillRect(photoX, 0, PHOTO, PHOTO);
+      c.fillStyle = '#5d6a62';
+      c.font = '500 26px ' + FONT;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('Choose, drop or paste a feature image', photoX + PHOTO / 2, H / 2);
+    }
+
+    // Photo credit
+    var creditText = el.credit.value.trim();
+    if (creditText) {
+      var cMaxW = PHOTO - CREDIT_MARGIN * 2 - THREAD - 8;
+      var CL = layout(c, creditText, CREDIT_SIZE, CREDIT_WEIGHT, cMaxW);
+      var cH = CL.lines.length * CREDIT_SIZE * CREDIT_LH;
+      var bottom = el.safeCredit.checked ? CREDIT_BOTTOM_SAFE : CREDIT_BOTTOM;
+      // away from the thread: bottom-left when photo is left, bottom-right when photo is right
+      var cx = state.side === 'left' ? photoX + CREDIT_MARGIN : photoX + PHOTO - CREDIT_MARGIN - cMaxW;
+      var cTop = H - bottom - cH;
+
+      // Feathered, blurred patch hugging the credit
+      if (el.creditBlur.checked && photoCv) {
+        var lineW = Math.max.apply(null, CL.lines.map(function (l) { return l.w; }));
+        var bx0 = state.side === 'left' ? cx : cx + cMaxW - lineW;
+        var PADX = 14, PADY = 8, FEATHER = 12;
+        var rx = bx0 - photoX - PADX, ry = cTop - PADY, rw = lineW + PADX * 2, rh = cH + PADY * 2;
+        var blur = blurredCopy(photoCv);
+        var mask = makeCanvas(photoCv.width, photoCv.height), mc = mask.getContext('2d');
+        // draw the rectangle far off-canvas and keep only its blurred shadow: a soft-edged mask
+        var OFF = 100000;
+        mc.shadowColor = '#000';
+        mc.shadowBlur = FEATHER * S;
+        mc.shadowOffsetX = OFF;
+        mc.fillRect((rx - OFF / S) * S, ry * S, rw * S, rh * S);
+        var bc = blur.getContext('2d');
+        bc.globalCompositeOperation = 'destination-in';
+        bc.drawImage(mask, 0, 0);
+        c.drawImage(blur, photoX, 0, PHOTO, PHOTO);
+      }
+
+      drawLines(c, CL, {
+        x: cx, maxW: cMaxW, top: cTop, lh: CREDIT_LH,
+        align: state.side === 'left' ? 'left' : 'right', stroke: CREDIT_STROKE
+      });
+      if (CL.lines.length > 1) warnings.push('Credit runs to ' + CL.lines.length + ' lines.');
+    }
+
+    // Brass thread on the photo side of the seam, gradient running top to bottom
+    var tx = state.side === 'left' ? PHOTO - THREAD : BOX;
+    var g = c.createLinearGradient(0, 0, 0, H);
+    BRASS.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+    c.fillStyle = g;
+    c.fillRect(tx, 0, THREAD, H);
+
+    // Wordmark lockup, centred across the InfoBox foot
+    var showMark = el.wordmark.checked && WORDMARK.complete && WORDMARK.naturalWidth;
+    var textBottom = H - BOX_PADY;
+    if (showMark) {
+      var markW = WM_H * WORDMARK.naturalWidth / WORDMARK.naturalHeight;
+      var markTop = H - WM_BOTTOM - WM_H;
+      c.font = fontFor(false, TAG_WEIGHT, TAG_SIZE);
+      var tagW = Math.max.apply(null, TAG_LINES.map(function (t) { return c.measureText(t).width; }));
+      var lockX = boxX + (BOX - (markW + WM_GAP + tagW)) / 2;
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(WORDMARK, lockX, markTop, markW, WM_H);
+      var tagLH = TAG_SIZE * TAG_LH;
+      var tagTop = markTop + (WM_H - tagLH * TAG_LINES.length) / 2;
+      c.fillStyle = TAG_COLOUR;
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      TAG_LINES.forEach(function (t, i) {
+        c.fillText(t, lockX + markW + WM_GAP, tagTop + i * tagLH + tagLH / 2);
+      });
+      textBottom = markTop - WM_TEXT_GAP;
+    }
+
+    // InfoBox: title + blurb, centred as a block in the space above the lockup
+    var maxW = BOX - BOX_PADX * 2;
+    var avail = textBottom - BOX_PADY;
+    var title = el.title.value.trim(), blurb = el.blurb.value.trim();
+    var TL = null, BL = null, tH = 0, bH = 0;
+    var TS = TITLE_STYLES[el.titleStyle.value] || TITLE_STYLES.modern;
+    var rAbove = 0, rBelow = 0;
+    if (title) {
+      TL = layout(c, title, TITLE_SIZES[0], TS.weight, maxW, TS.family);
+      if (TL.lines.length > TITLE_MAX_LINES_AT_32) TL = layout(c, title, TITLE_SIZES[1], TS.weight, maxW, TS.family);
+      tH = TL.lines.length * TL.size * TS.lh;
+      if (TS.rules) { rAbove = RULE_ABOVE; rBelow = RULE_BELOW; }
+      tH += rAbove + rBelow;              // rules count as part of the title block
+      if (TL.size === 28 && TL.lines.length > 5) warnings.push('Title runs to ' + TL.lines.length + ' lines at 28px. Consider a shorter card title.');
+    }
+    var gap = title && blurb ? GAP : 0;
+    if (blurb) {
+      var fitted = false;
+      for (var s = BLURB_MAX; s >= BLURB_MIN; s--) {
+        BL = layout(c, blurb, s, BLURB_WEIGHT, maxW);
+        bH = BL.lines.length * s * BLURB_LH;
+        if (tH + gap + bH <= avail) { fitted = true; break; }
+      }
+      if (!fitted) warnings.push('The blurb doesn’t fit even at ' + BLURB_MIN + 'px. Trim it, or the text will spill past the safe area.');
+    }
+    var total = tH + gap + bH;
+    var top = Math.max(BOX_PADY + (avail - total) / 2, 12);
+    if (TL) {
+      if (TS.rules) giltRule(c, boxX + BOX / 2, top, RULE_W, false);
+      drawLines(c, TL, { x: boxX + BOX_PADX, maxW: maxW, top: top + rAbove, lh: TS.lh, align: 'center', gilt: TS.gilt });
+      if (TS.rules) giltRule(c, boxX + BOX / 2, top + tH - rBelow + 12, RULE_W, true);
+    }
+    if (BL) drawLines(c, BL, { x: boxX + BOX_PADX, maxW: maxW, top: top + tH + gap, lh: BLURB_LH, align: 'center' });
+
+    if (state.creditPhotoId && el.credit.value.trim()) {
+      if (state.imgPhotoId && state.imgPhotoId !== state.creditPhotoId) {
+        warnings.unshift('The credit and the image come from different iNaturalist photos.');
+      } else if (!state.imgPhotoId && state.importReplaced) {
+        warnings.unshift('The imported photo has been replaced by an upload, so the credit may no longer match the image.');
+      }
+    }
+    warnings = state.licenceWarnings.concat(warnings);
+    el.warn.innerHTML = '';
+    warnings.forEach(function (w) {
+      var li = document.createElement('li');
+      li.textContent = w;
+      el.warn.appendChild(li);
+    });
+    var meta = (W * S) + ' × ' + (H * S);
+    if (TL) meta += ' · title ' + TL.size + 'px';
+    if (BL) meta += ' · blurb ' + BL.size + 'px';
+    el.meta.textContent = meta;
+
+    renderGuides();
+    queueSizeEstimate();
+  }
+
+  // ---- Live file sizes: encode both formats shortly after the card stops changing ----
+  var sizeTimer = null, sizeGen = 0;
+  function queueSizeEstimate() {
+    clearTimeout(sizeTimer);
+    el.sizes.textContent = 'Working out file sizes\u2026';
+    sizeTimer = setTimeout(estimateSizes, 450);
+  }
+  function blobSize(type, q) {
+    return new Promise(function (res) {
+      try { canvas.toBlob(function (b) { res(b ? b.size : null); }, type, q); }
+      catch (err) { res(null); }   // tainted canvas: export is blocked anyway
+    });
+  }
+  function estimateSizes() {
+    if (drag) { queueSizeEstimate(); return; }
+    var gen = ++sizeGen, q = parseInt(el.jpgQ.value, 10);
+    Promise.all([blobSize('image/png'), blobSize('image/jpeg', q / 100)]).then(function (r) {
+      if (gen !== sizeGen) return;            // card changed meanwhile; a newer estimate is coming
+      if (r[0] == null || r[1] == null) { el.sizes.textContent = ''; return; }
+      var saving = Math.round((1 - r[1] / r[0]) * 100);
+      var t = 'PNG ' + kb(r[0]) + ' \u00b7 JPEG at ' + q + ': ' + kb(r[1]) + ' (' + saving + '% smaller)';
+      if (r[1] > 976 * 1024) t += ' \u2014 over Bluesky\u2019s ~1 MB limit';
+      el.sizes.textContent = t;
+    });
+  }
+
+  function renderGuides() {
+    gctx.clearRect(0, 0, guides.width, guides.height);
+    if (!el.showGuides.checked) return;
+    function band(ratio, dash, label) {
+      var y = (H - W / ratio) / 2;
+      gctx.save();
+      gctx.strokeStyle = 'rgba(255,255,255,.95)';
+      gctx.lineWidth = 2;
+      gctx.setLineDash(dash);
+      gctx.shadowColor = 'rgba(0,0,0,.8)';
+      gctx.shadowBlur = 3;
+      [y, H - y].forEach(function (yy) {
+        gctx.beginPath(); gctx.moveTo(0, yy); gctx.lineTo(W, yy); gctx.stroke();
+      });
+      gctx.font = '600 14px ' + FONT;
+      gctx.fillStyle = '#fff';
+      gctx.textBaseline = 'bottom';
+      gctx.fillText(label, 8, y - 4);
+      gctx.restore();
+    }
+    band(16 / 9, [12, 8], '16:9');
+    band(1.91, [3, 5], '1.91:1');
+  }
+
+  // ---- Image input ----
+  // photoId: the iNaturalist photo id when imported, null for uploads
+  function setImage(img, name, photoId) {
+    if (state.img && state.img._smcUrl) URL.revokeObjectURL(state.img._smcUrl);
+    if (!photoId && state.imgPhotoId) state.importReplaced = true;
+    state.img = img;
+    state.imgName = name || '';
+    state.imgPhotoId = photoId || null;
+    resetCrop();
+    stage.classList.add('is-grabbable');
+    render();
+  }
+
+  function loadImageFile(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      img._smcUrl = url;
+      setImage(img, file.name, null);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert('Couldn’t read that image.'); };
+    img.src = url;
+  }
+  el.file.addEventListener('change', function () { loadImageFile(el.file.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (t) {
+    stage.addEventListener(t, function (e) { e.preventDefault(); stage.classList.add('is-dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    stage.addEventListener(t, function (e) { e.preventDefault(); stage.classList.remove('is-dragover'); });
+  });
+  stage.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files[0];
+    if (f) loadImageFile(f);
+  });
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].kind === 'file' && /^image\//.test(items[i].type)) {
+        loadImageFile(items[i].getAsFile());
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+
+  // ---- Drag to reposition the crop, slider to zoom ----
+  var drag = null, rafPending = false;
+  function queueRender() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () { rafPending = false; render(); });
+  }
+  function cardPoint(e) {
+    var r = stage.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+  function overPhoto(pt) {
+    var photoX = state.side === 'left' ? 0 : BOX;
+    return pt.x >= photoX && pt.x < photoX + PHOTO;
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    if (!state.img) return;
+    var pt = cardPoint(e);
+    if (!overPhoto(pt)) return;
+    drag = { x: pt.x, y: pt.y, id: e.pointerId };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('is-dragging');
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!state.img) return;
+    var pt = cardPoint(e);
+    if (!drag) { stage.classList.toggle('is-grabbable', overPhoto(pt)); return; }
+    var perCard = cropRect().side / PHOTO;       // image pixels per card pixel
+    state.crop.cx -= (pt.x - drag.x) * perCard;
+    state.crop.cy -= (pt.y - drag.y) * perCard;
+    drag.x = pt.x; drag.y = pt.y;
+    queueRender();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    try { stage.releasePointerCapture(drag.id); } catch (err) {}
+    drag = null;
+    stage.classList.remove('is-dragging');
+    render();
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  el.zoom.addEventListener('input', function () {
+    state.crop.zoom = parseFloat(el.zoom.value) || 1;
+    el.zoomVal.textContent = state.crop.zoom.toFixed(2) + '×';
+    queueRender();
+  });
+  el.cropReset.addEventListener('click', function () { resetCrop(); render(); });
+
+  // ---- Botany One post: read the page's social tags directly (no Content API) ----
+  // Works only if the site lets this page read it; otherwise the browser refuses and we say so.
+  function captionToCredit(fig) {
+    var clone = fig.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('em, i'), function (n) {
+      n.replaceWith('*' + n.textContent + '*');
+    });
+    return clone.textContent.replace(/\s+/g, ' ').replace(/\*\s*\*/g, '').trim();
+  }
+  function findFeatureCaption(doc, imgUrl) {
+    // match the feature image by file name (Ghost serves sized copies under /size/wNNN/)
+    var file = imgUrl ? imgUrl.split('/').pop().split('?')[0] : '';
+    var imgs = doc.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var src = imgs[i].getAttribute('src') || '', srcset = imgs[i].getAttribute('srcset') || '';
+      if (file && (src.indexOf(file) !== -1 || srcset.indexOf(file) !== -1)) {
+        var fig = imgs[i].closest('figure');
+        var cap = fig && fig.querySelector('figcaption');
+        if (cap && cap.textContent.trim()) return captionToCredit(cap);
+      }
+    }
+    return '';
+  }
+  function postStatus(msg, isError) {
+    el.postStatus.textContent = msg;
+    el.postStatus.classList.toggle('is-error', !!isError);
+  }
+  // Shared: put fetched post fields into the card, then load the feature image
+  function applyPost(url, title, blurb, image, credit, via) {
+    if (!title && !blurb && !image) throw new Error('no title, excerpt or image found');
+    if (title) el.title.value = title;
+    if (blurb) el.blurb.value = blurb;
+    // A post import replaces the set: never leave the previous post's credit or photo behind
+    el.credit.value = credit || '';
+    state.licenceWarnings = []; state.creditPhotoId = null;
+    function clearPhoto() {
+      if (state.img && state.img._smcUrl) URL.revokeObjectURL(state.img._smcUrl);
+      state.img = null; state.imgPhotoId = null; state.importReplaced = false;
+      stage.classList.remove('is-grabbable');
+    }
+    if (!image) clearPhoto();
+    render();
+    var got = ['title', 'blurb'].filter(function (k, i) { return [title, blurb][i]; });
+    if (credit) got.push('credit');
+    var tail = ' (' + via + ')';
+    if (!image) { postStatus('Imported ' + got.join(', ') + tail + '. The post has no feature image' + (credit ? '.' : ', and no credit.')); return; }
+    postStatus('Imported ' + got.join(', ') + tail + '. Loading the feature image\u2026');
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        var probe = makeCanvas(1, 1).getContext('2d');
+        probe.drawImage(img, 0, 0, 1, 1); probe.getImageData(0, 0, 1, 1);
+      } catch (err) { img.onerror(); return; }
+      setImage(img, url.replace(/\/+$/, '').split('/').pop(), null);
+      state.importReplaced = false;
+      postStatus('Imported ' + got.concat('photo').join(', ') + tail + (credit ? '.' : '. No feature-image caption found, so check the credit.'));
+    };
+    img.onerror = function () {
+      clearPhoto(); render();
+      postStatus('Imported ' + got.join(', ') + tail + ', but the image server wouldn\u2019t let the photo be used on the card. Download the feature image and add it by hand.', true);
+    };
+    img.src = image;
+  }
+
+  // Plain-text fallback for Ghost's auto excerpt (which can run to ~500 characters)
+  function trimExcerpt(t, max) {
+    t = (t || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= max) return t;
+    return t.slice(0, max).replace(/\s+\S*$/, '') + '\u2026';
+  }
+
+  // Route 1: Ghost Content API (allows cross-site reads)
+  function fetchPost() {
+    var url = el.post.value.trim();
+    if (!/^https?:\/\//i.test(url)) { postStatus('Paste the full post address, starting https://', true); return; }
+    var u;
+    try { u = new URL(url); } catch (err) { postStatus('That isn\u2019t a valid address.', true); return; }
+    var slug = u.pathname.split('/').filter(Boolean).pop();
+    if (!slug) { postStatus('That looks like the home page, not a post.', true); return; }
+    var onBotanyOne = /(^|\.)botany\.one$/i.test(u.hostname);
+    var api = (onBotanyOne ? GHOST_API_URL : u.origin) + '/ghost/api/content/';
+    var q = '/?key=' + GHOST_CONTENT_KEY + '&fields=title,custom_excerpt,excerpt,og_title,og_description,' +
+            'twitter_title,twitter_description,meta_description,feature_image,feature_image_caption';
+    postStatus('Fetching post\u2026');
+    el.postGo.disabled = true;
+    function get(kind) {
+      return fetch(api + kind + '/slug/' + encodeURIComponent(slug) + q, { credentials: 'omit' })
+        .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    }
+    get('posts')
+      .then(function (d) { return d || get('pages'); })          // the URL might be a page
+      .then(function (d) {
+        var p = d && (d.posts || d.pages || [])[0];
+        if (!p) throw new Error('not found');
+        // social-card fields first, as editors set them for sharing; else the post's own
+        var title = p.og_title || p.twitter_title || p.title || '';
+        var blurb = p.og_description || p.twitter_description || p.custom_excerpt || p.meta_description || trimExcerpt(p.excerpt, 220);
+        var credit = '';
+        if (p.feature_image_caption) {
+          var cap = new DOMParser().parseFromString('<figcaption>' + p.feature_image_caption + '</figcaption>', 'text/html').querySelector('figcaption');
+          credit = captionToCredit(cap);
+        }
+        applyPost(url, title, blurb, p.feature_image, credit, 'Content API');
+        el.postGo.disabled = false;
+      })
+      .catch(function (err) {
+        // API unavailable, refused or post not found: try reading the page itself
+        fetchPostDirect(url, 'Content API: ' + err.message);
+      });
+  }
+
+  // Route 2: read the page's own social tags (works only if the site permits it)
+  function fetchPostDirect(url, apiProblem) {
+    fetch(url, { mode: 'cors', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        function meta(name) {
+          var m = doc.querySelector('meta[property="' + name + '"]') || doc.querySelector('meta[name="' + name + '"]');
+          return m ? (m.getAttribute('content') || '').trim() : '';
+        }
+        var title = meta('og:title') || meta('twitter:title') || (doc.title || '').trim();
+        var blurb = meta('og:description') || meta('twitter:description') || meta('description');
+        var image = meta('og:image') || meta('twitter:image');
+        if (image) image = new URL(image, url).href;
+        applyPost(url, title, blurb, image, findFeatureCaption(doc, image), 'read from the page');
+      })
+      .catch(function (err) {
+        if (err instanceof TypeError) {
+          postStatus('Couldn\u2019t import. ' + apiProblem + '; and the browser wasn\u2019t allowed to read the page itself.', true);
+        } else {
+          postStatus('Couldn\u2019t import. ' + apiProblem + '; reading the page: ' + err.message + '.', true);
+        }
+      })
+      .then(function () { el.postGo.disabled = false; });
+  }
+
+  // ---- iNaturalist credit and import ----
+  var inatObs = null, inatIdx = 0;
+
+  function updateImportButton() {
+    var photo = inatObs && inatObs.photos[inatIdx];
+    el.importBtn.hidden = !photo;
+    if (!photo) return;
+    el.importBtn.disabled = !photo.license_code;
+    el.importBtn.textContent = photo.license_code
+      ? (inatObs.photos.length > 1 ? 'Use selected photo as the card image' : 'Use this photo as the card image')
+      : 'All rights reserved: import not available';
+  }
+
+  function importPhoto() {
+    var photo = inatObs && inatObs.photos[inatIdx];
+    if (!photo || !photo.license_code) return;
+    // iNat photo URLs end in /square.jpg etc.; "original" is up to 2048px on the long side
+    var url = photo.url.replace(/\/square(\.\w+)(\?.*)?$/, '/original$1$2');
+    el.importStatus.classList.remove('is-error');
+    el.importStatus.textContent = 'Loading full-size photo…';
+    el.importBtn.disabled = true;
+    var img = new Image();
+    img.crossOrigin = 'anonymous';     // without this the canvas can't be exported
+    img.onload = function () {
+      // belt and braces: confirm the browser will let us read the pixels back
+      try {
+        var probe = makeCanvas(1, 1).getContext('2d');
+        probe.drawImage(img, 0, 0, 1, 1);
+        probe.getImageData(0, 0, 1, 1);
+      } catch (err) { img.onerror(); return; }
+      el.importStatus.textContent = 'Imported (' + img.naturalWidth + ' × ' + img.naturalHeight + '). Drag the preview to reposition.';
+      setImage(img, (inatObs.taxon ? inatObs.taxon.name : 'inat') + '-' + photo.id, photo.id);
+      updateImportButton();
+    };
+    img.onerror = function () {
+      el.importStatus.textContent = 'The browser wouldn’t load this photo for use on the card. Open the observation, download the photo and add it by hand.';
+      el.importStatus.classList.add('is-error');
+      updateImportButton();
+    };
+    img.src = url;
+  }
+  el.importBtn.addEventListener('click', importPhoto);
+  el.postGo.addEventListener('click', fetchPost);
+  el.post.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fetchPost(); } });
+
+  function licenceLabel(code) {
+    if (!code) return 'all rights reserved';
+    code = code.toLowerCase();
+    if (code === 'cc0') return 'CC0';
+    if (code.indexOf('cc-') === 0) return 'CC ' + code.slice(3).toUpperCase();
+    return code.toUpperCase();
+  }
+
+  function photographerName(photo, obs) {
+    var m = (photo.attribution || '').match(/^\(c\)\s*(.+?),\s*(?:some|all|no) rights reserved/i);
+    if (m) return m[1].trim();
+    if (obs.user) return obs.user.name || obs.user.login;
+    return 'unknown';
+  }
+
+  function taxonPart(obs) {
+    var t = obs.taxon;
+    if (!t) return 'Unidentified plant';
+    // italicise genus rank (20) and below
+    return t.rank_level != null && t.rank_level <= 20 ? '*' + t.name + '*' : t.name;
+  }
+
+  function choosePhoto(idx) {
+    var photo = inatObs.photos[idx];
+    inatIdx = idx;
+    state.creditPhotoId = photo.id;
+    Array.prototype.forEach.call(el.thumbs.children, function (b, i) {
+      b.classList.toggle('is-selected', i === idx);
+    });
+    el.importStatus.textContent = '';
+    updateImportButton();
+    var lic = licenceLabel(photo.license_code);
+    el.credit.value = taxonPart(inatObs) + ' by ' + photographerName(photo, inatObs) + ' / iNaturalist (' + lic + ')';
+    state.licenceWarnings = [];
+    if (!photo.license_code) {
+      state.licenceWarnings.push('This photo is all rights reserved. You’ll need the photographer’s permission to use it.');
+    } else if (/-nd/.test(photo.license_code)) {
+      state.licenceWarnings.push('This photo is ' + lic + ' (no derivatives). Cropping it and setting text over it may count as an adaptation.');
+    }
+    render();
+  }
+
+  function fetchINat() {
+    var raw = el.inat.value.trim();
+    var m = raw.match(/observations\/(\d+)/) || raw.match(/^(\d+)$/);
+    el.thumbs.innerHTML = '';
+    el.source.hidden = true;
+    el.importBtn.hidden = true;
+    el.importStatus.textContent = '';
+    inatObs = null;
+    state.importReplaced = false;
+    el.inatStatus.classList.remove('is-error');
+    if (!m) {
+      el.inatStatus.textContent = 'That doesn’t look like an observation URL (…/observations/12345).';
+      el.inatStatus.classList.add('is-error');
+      return;
+    }
+    el.inatStatus.textContent = 'Fetching…';
+    el.inatGo.disabled = true;
+    fetch('https://api.inaturalist.org/v1/observations/' + m[1])
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var obs = data.results && data.results[0];
+        if (!obs) throw new Error('Observation not found');
+        if (!obs.photos || !obs.photos.length) throw new Error('That observation has no photos');
+        inatObs = obs;
+        var taxonName = obs.taxon ? obs.taxon.name : 'Unidentified';
+        el.inatStatus.textContent = taxonName + ' · ' + obs.photos.length + ' photo' + (obs.photos.length > 1 ? 's' : '') +
+          (obs.photos.length > 1 ? '. Pick the one you used.' : '');
+        obs.photos.forEach(function (p, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'smc-thumb' + (p.license_code ? '' : ' is-arr');
+          var img = document.createElement('img');
+          img.src = p.url;  // iNat's "square" size
+          img.alt = 'Photo ' + (i + 1);
+          var span = document.createElement('span');
+          span.textContent = p.license_code ? licenceLabel(p.license_code) : 'ARR';
+          b.appendChild(img); b.appendChild(span);
+          b.addEventListener('click', function () { choosePhoto(i); });
+          el.thumbs.appendChild(b);
+        });
+        var a = document.createElement('a');
+        a.href = 'https://www.inaturalist.org/observations/' + obs.id;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Open observation';
+        el.source.innerHTML = '';
+        el.source.appendChild(a);
+        el.source.hidden = false;
+        choosePhoto(0);
+      })
+      .catch(function (err) {
+        el.inatStatus.textContent = 'Couldn’t fetch: ' + err.message;
+        el.inatStatus.classList.add('is-error');
+      })
+      .then(function () { el.inatGo.disabled = false; });
+  }
+  el.inatGo.addEventListener('click', fetchINat);
+  el.inat.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fetchINat(); } });
+
+  // Clearing the credit clears any licence warning that came with it
+  el.credit.addEventListener('input', function () {
+    if (!el.credit.value.trim()) { state.licenceWarnings = []; state.creditPhotoId = null; }
+    render();
+  });
+
+  // ---- Other controls ----
+  [el.title, el.blurb].forEach(function (t) { t.addEventListener('input', render); });
+  WORDMARK.onload = render;
+  [el.safeCredit, el.scale, el.wordmark, el.leather, el.creditBlur, el.titleStyle].forEach(function (t) { t.addEventListener('change', render); });
+  el.showGuides.addEventListener('change', renderGuides);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="smc-side"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) { state.side = r.value; render(); } });
+  });
+
+  // ---- Download ----
+  function slug(s) {
+    return s.replace(/\*/g, '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+  function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.round(n / 1024) + ' KB'; }
+  function exportCard(type, ext, quality) {
+    render();
+    var base = slug(el.title.value) || slug(state.imgName.replace(/\.[^.]+$/, '')) || 'card';
+    try { canvas.toDataURL('image/png').length; } catch (err) {
+      alert('The browser won\u2019t export this card because the photo came from another site without permission. Download the photo and add it by hand.');
+      return;
+    }
+    canvas.toBlob(function (blob) {
+      var msg = ext.toUpperCase() + ' saved: ' + kb(blob.size) + '.';
+      // Bluesky rejects images over about 1 MB
+      if (blob.size > 976 * 1024) msg += ' That\u2019s over Bluesky\u2019s ~1 MB image limit.';
+      el.exportStatus.textContent = msg;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = base + '-card.' + ext;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }, type, quality);
+  }
+  el.download.addEventListener('click', function () { exportCard('image/png', 'png'); });
+  el.downloadJpg.addEventListener('click', function () {
+    exportCard('image/jpeg', 'jpg', parseInt(el.jpgQ.value, 10) / 100);
+  });
+  el.jpgQ.addEventListener('input', function () { el.jpgQVal.textContent = el.jpgQ.value; queueSizeEstimate(); });
+
+  // ---- Fonts: canvas only uses a webfont once it has loaded ----
+  render();
+  if (document.fonts && document.fonts.load) {
+    var wants = [];
+    [400, 500, 600].forEach(function (w) {
+      wants.push(document.fonts.load(w + ' 16px Poppins'));
+      wants.push(document.fonts.load('italic ' + w + ' 16px Poppins'));
+    });
+    wants.push(document.fonts.load('400 16px "IM Fell English"'));
+    wants.push(document.fonts.load('italic 400 16px "IM Fell English"'));
+    Promise.all(wants).then(render, render);
+    document.fonts.ready.then(render);
+  }
+})();
+</script>
+</body>
+</html>
